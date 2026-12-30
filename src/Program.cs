@@ -41,8 +41,8 @@ namespace UjjawalBalmitra
     static class Activation
     {
         private const string Alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-        // गुप्त नमक — यही कोड बनाता/जाँचता है
-        private const string Salt = "UJB-B1AF624BC9DA2B5D";
+        // गुप्त नमक — build के समय गुप्त (secret) से आता है, स्रोत में नहीं लिखा
+        private static string Salt { get { return ActivationSalt.VALUE; } }
 
         public static string Checksum(string part)
         {

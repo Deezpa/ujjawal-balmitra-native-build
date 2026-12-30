@@ -12,6 +12,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Inject secret salt
+        shell: pwsh
+        env:
+          ACTIVATION_SALT: ${{ secrets.ACTIVATION_SALT }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:ACTIVATION_SALT)) { Write-Error "ACTIVATION_SALT secret not set"; exit 1 }
+          $c = "namespace UjjawalBalmitra`n{`n    internal static class ActivationSalt`n    {`n        public static string VALUE = `"$($env:ACTIVATION_SALT)`";`n    }`n}`n"
+          Set-Content -Path "src/ActivationSalt.cs" -Value $c -Encoding UTF8
+          Write-Host "Salt injected (hidden)"
+
       - name: Compile with built-in C# compiler (.NET Framework 4.x)
         shell: cmd
         run: |
@@ -19,7 +29,7 @@ jobs:
           if not exist "%CSC%" set CSC=%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe
           "%CSC%" /nologo /target:winexe /out:UjjawalBalmitra-Native.exe ^
             /r:System.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll ^
-            /codepage:65001 src\Program.cs
+            /codepage:65001 src\Program.cs src\ActivationSalt.cs
 
       - name: Show result
         shell: cmd
